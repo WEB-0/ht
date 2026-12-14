@@ -176,6 +176,7 @@ li a{color:#2745bd}
 <dialog id="review" aria-labelledby="reviewTitle">
  <div class="row" style="margin:0"><h2 id="reviewTitle">공개 링크 만들기</h2><button class="icon" aria-label="닫기" data-close><svg><use href="#close"/></svg></button></div>
  <p id="flow"></p>
+ <p id="getApp" hidden><a href="https://github.com/WEB-0/ht/archive/refs/heads/main.zip" rel="noopener noreferrer">Mac 편집기 받기</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/WEB-0/ht#링크-만들기">설치 방법 ↗</a></p>
  <p class="hint">원본 HTML과 변경 이력이 WEB-0/ht 저장소에 공개됩니다. 개인정보와 비밀번호가 없는지 확인하세요.</p>
  <p id="wait" role="status"></p>
  <p id="dialogMsg" role="alert"></p>
@@ -247,7 +248,11 @@ const decoder=new TextDecoder('utf-8',{fatal:true});
 function render(frame,html){
   // Keep untrusted markup in a sandbox with no script, network or form permissions.
   const policy="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'";
-  frame.srcdoc='<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+policy+'">'+html;
+  // Replace the blank frame when its panel becomes visible. This also resets scroll and navigation history.
+  const fresh=frame.cloneNode(false);
+  fresh.removeAttribute('srcdoc');
+  frame.replaceWith(fresh);
+  fresh.srcdoc='<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+policy+'">'+html;
 }
 function encode(bytes){
   let str='';
@@ -347,7 +352,8 @@ function refresh(immediate=false){
     $('preview').hidden=empty||bytes>maxBytes;
     $('empty').hidden=!$('preview').hidden;
     $('empty').textContent=empty?'코드를 입력하면 여기에 표시돼요.':'768 KiB까지 미리 볼 수 있어요.';
-    render($('preview'),$('preview').hidden?'':html);
+    if($('preview').hidden)$('preview').removeAttribute('srcdoc');
+    else render($('preview'),html);
   };
   if(immediate)paint();else timer=setTimeout(paint,160);
 }
@@ -378,7 +384,7 @@ for(const key of ['desktop','mobile']) $(key).onclick=()=>{
   $('stage').classList.toggle('phone',key==='mobile');
   for(const id of ['desktop','mobile'])$(id).setAttribute('aria-pressed',String(key===id));
 };
-$('mode').textContent=local?'Mac 편집기 연결됨':'GitHub Pages · 공개 저장소';
+$('mode').textContent=local?'Mac 편집기 연결됨':fileMode?'파일 미리보기 · 게시하려면 Mac 편집기를 여세요.':'GitHub Pages · 공개 저장소';
 $('mode').classList.toggle('online',local);
 $('help').onclick=()=>$('guide').showModal();
 document.querySelectorAll('[data-close]').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
@@ -406,16 +412,20 @@ $('make').onclick=async()=>{
   $('make').disabled=true;
   try{
     const id=await getID(html);
-    if(source.value!==html)return;
+    if(source.value!==html||$('editor').hidden)return;
     current={id,html};
     $('dialogMsg').textContent='';$('wait').textContent='';
-    $('manual').hidden=local;
+    $('manual').hidden=local;$('getApp').hidden=local;
     $('manual').open=false;
     $('publish').textContent=local?'공개 저장':'Mac 편집기로 보내기 ↗';
     $('flow').textContent=local?'공개 저장을 누르면 이 Mac의 GitHub 로그인으로 저장하고 짧은 주소를 만들어요.':'자동 저장은 이 Mac에서 Linkdrop.command를 실행한 뒤 사용할 수 있어요. 다른 기기라면 아래에서 GitHub에 직접 저장하세요.';
     downloadURL=URL.createObjectURL(new Blob([html],{type:'text/plain;charset=utf-8'}));
     $('download').href=downloadURL;$('download').download=id+'.txt';
     $('review').showModal();
+    if(local && handoff && received){
+      $('publish').click();
+      return;
+    }
     if(!local){
       $('wait').textContent='기존 링크 확인 중…';
       const stage=current;
@@ -458,17 +468,17 @@ $('publish').onclick=async()=>{
     if(!response.ok){$('dialogMsg').textContent=data.error||'저장하지 못했어요. 편집기를 다시 열어 주세요.';return}
     if(data.id!==current.id||data.link!==urlFor(current.id))throw Error();
     showShare(data.id,!!data.existing);
-    if(handoff&&received)window.opener.postMessage({event:'linkdrop-saved',id:data.id},new URL(site).origin);
+    if(handoff&&received&&window.opener&&!window.opener.closed)window.opener.postMessage({event:'linkdrop-saved',id:data.id},new URL(site).origin);
   }catch{$('dialogMsg').textContent='저장 결과를 확인하지 못했어요. Mac 편집기를 실행하고 다시 시도하세요.'}
   finally{busy(false);$('wait').textContent=''}
 };
 // Share only the document, never the publisher key. An explicit local click is required to publish.
 window.addEventListener('message',async e=>{
-  if(handoff && !received && e.source===window.opener && (e.origin===new URL(site).origin||e.origin==='null')){
+  if(handoff && !received && !source.value && !$('review').open && e.source===window.opener && (e.origin===new URL(site).origin||e.origin==='null')){
     if(e.data?.event!=='linkdrop-source'||typeof e.data.html!=='string'||encoder.encode(e.data.html).length>maxBytes)return;
     received=true;setSource(e.data.html);
-    $('status').textContent='전달된 내용을 확인한 뒤 짧은 링크 만들기를 눌러 주세요.';
-    $('make').textContent='짧은 링크 만들기';
+    $('editor').querySelector('.row p').textContent='웹에서 가져온 내용입니다. 공개 저장하면 원본과 이력이 GitHub에 공개돼요.';
+    $('make').textContent='공개 저장하고 링크 만들기';
     return;
   }
   if(!popup||e.source!==popup||e.origin!==helper||!current||!$('review').open)return;
