@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="linkdrop-publisher" content="LOCAL_PUBLISHER_ONLY">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Linkdrop · 짧은 HTML 링크 만들기</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#171d2e;background:#f6f7fb;--blue:#3656ef;--line:#dfe3ee;--sub:#616a7e}
+body,h1,h2,p,pre{margin:0}
+button,a,input,textarea{font:inherit;color:inherit}
+button,a{touch-action:manipulation}
+button,.btn{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;border-radius:9px;height:38px;border:1px solid transparent;background:transparent;text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+button:hover,.btn:hover{background:#edf0f7}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #7ca8ff;outline-offset:2px}
+svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+.wrap{width:min(1220px,91%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+nav,.row,.bar,.group,.foot{display:flex;align-items:center}
+nav,.row,.bar,.foot{justify-content:space-between}
+nav{height:72px}
+.group{gap:8px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:bold 23px/1.1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-1px}
+.brand svg{background:var(--blue);border-radius:11px;stroke:white;width:35px;height:35px;padding:5px;stroke-width:2.3}
+#help{color:#484f63;padding:0 6px}
+.row{gap:18px;margin:clamp(26px,5vh,55px) 0 26px}
+h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.05em;line-height:1.3}
+.row p{color:var(--sub);margin-top:9px;letter-spacing:-.02em}
+.primary{color:white;background:var(--blue);box-shadow:0 3px 7px #2848c51e}
+.primary:hover{background:#2544d9}
+#make{height:49px;font-size:16px;padding:0 22px;border-radius:12px}
+#make svg{width:20px;height:20px}
+.desk{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.panel{display:flex;flex-direction:column;min-width:0;border-radius:16px;overflow:hidden;background:white;border:1px solid var(--line);height:clamp(416px,60vh,770px);box-shadow:0 3px 8px #252e4406}
+.bar{height:58px;flex:none;padding:0 15px 0 20px;border-bottom:1px solid var(--line)}
+h2{font-size:16px;letter-spacing:-.02em}
+.bar h2 svg{color:var(--blue);width:20px;height:20px}
+.small{color:#525b70;border:1px solid var(--line);font-size:13px;height:33px;gap:6px;padding:0 10px}
+.small svg{width:16px}
+.icon{width:34px;height:34px;padding:0;color:var(--sub)}
+.icon[aria-pressed=true]{background:#ecf0ff;color:var(--blue)}
+.codearea{position:relative;flex:1;min-height:0;background:#192033;color:#dce6fb;--lh:23px}
+#source,#colors,#nums{font:13px/var(--lh) "SFMono-Regular",Menlo,Consolas,monospace;tab-size:2;letter-spacing:0;font-variant-ligatures:none;position:absolute;inset:0;white-space:pre;padding:19px 18px 30px 0;overflow:hidden;border:none;resize:none}
+#source,#colors{left:54px;width:calc(100% - 54px);height:100%}
+#nums{color:#8190aa;text-align:right;width:54px;user-select:none}
+#source{overflow:auto;color:transparent;caret-color:#fff;background:transparent;outline:none;border-radius:0;scrollbar-color:#46516c transparent}
+#source::selection{background:#5a89ff66}
+#source::placeholder{color:#a1afc7}
+#source:focus-visible{outline:0}
+.codearea:focus-within{box-shadow:inset 0 0 0 2px #7087ff}
+#colors{pointer-events:none}
+#colors b{font-weight:400;color:#85d6ff}
+#colors i{font-style:normal;color:#cdec9b}
+#colors em{font-style:normal;color:#ffb495}
+.meta{display:flex;justify-content:space-between;padding:8px 18px;font-size:12px;color:#b4bfd8;background:#202940;border-top:1px solid #303951;letter-spacing:.01em}
+.stage{flex:1;min-height:0;display:grid;place-items:center;background:#eef1f8}
+iframe{border:0;display:block;background:white;width:100%;height:100%;min-width:0}
+.phone iframe{width:min(375px,100%);box-shadow:0 0 18px #16204412}
+#empty{font-size:14px;color:var(--sub);text-align:center}
+.foot{padding:17px 2px 28px;gap:10px;color:var(--sub);font-size:13px;flex-wrap:wrap}
+.foot .group{gap:6px}
+#status{color:#a44526}
+dialog{width:min(440px,92vw);border:none;border-radius:18px;padding:25px;color:inherit;box-shadow:0 18px 90px #10193030}
+dialog::backdrop{background:#10182b66}
+dialog h2{font-size:21px}
+dialog p,dialog li{color:#535d71;font-size:14px;word-break:keep-all;margin:12px 0}
+dialog ol{padding-left:21px}
+dialog h3{margin:22px 0 8px;font-size:15px}
+dialog .actions{justify-content:flex-end;margin-top:20px}
+dialog .actions>*{height:42px;padding:0 16px}
+#url{width:100%;display:block;padding:11px;border:1px solid #cdd3e2;background:#f8f9fc;border-radius:9px;font:13px/1.5 monospace}
+.hint{color:#7f510d;background:#fff7e5;padding:12px 14px;border-radius:9px}
+.actions{flex-wrap:wrap}
+#mode{display:inline-flex;align-items:center;gap:6px}
+#mode::before{content:"";width:7px;height:7px;border-radius:100%;background:#7282ac}
+#mode.online::before{background:#09946b}
+#review .actions{justify-content:space-between}
+#flow{border-radius:10px;padding:12px;color:#294183;background:#edf3ff}
+#dialogMsg{color:#af391d}
+#manual{margin-top:20px}
+summary{cursor:pointer;color:var(--blue);font-size:14px;font-weight:600}
+li a{color:#2745bd}
+#manual .btn{width:100%;border:1px solid var(--line)}
+#check{width:100%;margin-top:10px}
+#wait{color:#3c54ac}
+#share input{font-size:14px}
+@media(max-width:400px){dialog{padding:19px}#share input{font-size:12px}dialog .actions>*{padding:0 10px}}
+
+#feedback{color:#2655ca;font-size:13px}
+#viewer{height:100vh;height:100dvh;display:flex;flex-direction:column}
+#viewer .bar{background:white;height:50px;gap:10px}
+#viewer iframe{min-height:0;flex:1}
+#viewer p{font-size:13px;color:#626c82}
+#viewer .brand{font-size:18px;gap:7px}
+#viewer .brand svg{height:28px;width:28px;border-radius:8px}
+#error{margin:auto;text-align:center;color:var(--sub);padding:24px}
+@media(max-width:760px){
+ nav{height:60px}.brand{font-size:21px}.brand svg{width:31px;height:31px}
+ .desk{grid-template-columns:1fr;gap:14px}.row{margin:24px 0 17px;align-items:stretch;flex-direction:column;gap:14px}.row p{font-size:14px;margin-top:6px}
+ #make{height:44px;font-size:15px}.panel{height:390px;border-radius:13px}.bar{padding:0 11px 0 14px;height:51px}
+ .bar .group{gap:5px}.bar h2{font-size:15px}.foot{font-size:12px}
+ #source,#colors{left:40px;width:calc(100% - 40px)}#nums{width:40px;padding-right:12px}
+ #viewer .bar{height:auto;min-height:54px}#viewer p{font-size:11px;word-break:keep-all;text-align:right}
+}
+@media(forced-colors:active){#source{color:CanvasText}#colors{visibility:hidden}}
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="chain" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.3.3l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7M14 11a5 5 0 0 0-7.3-.3l-3 3a5 5 0 1 0 7.1 7.1l1.7-1.7"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+ <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5M12 7.7v.1"/></symbol>
+</svg>
+<div id="editor">
+<header><nav class="wrap">
+ <a class="brand" href="./"><svg><use href="#chain"/></svg>Linkdrop</a>
+ <button id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3v.1"/></svg>사용 방법</button>
+</nav></header>
+<main class="wrap">
+ <div class="row">
+  <div><h1>HTML을 짧은 링크로 공유하기</h1><p>코드를 붙여 넣거나 HTML 파일을 불러오세요.</p></div>
+  <button id="make" class="primary"><svg><use href="#chain"/></svg>짧은 링크 만들기</button>
+ </div>
+ <div class="desk">
+  <section class="panel">
+   <div class="bar">
+    <h2 class="group"><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg><label for="source">HTML 코드</label></h2>
+    <div class="group">
+     <button id="sample" class="small" hidden>예제</button>
+     <button id="fileBtn" class="small"><svg viewBox="0 0 24 24"><path d="m8 8 4-4 4 4M12 4v11M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>파일 열기</button>
+     <input type="file" id="file" hidden accept=".htm,.html,text/html">
+     <button id="clear" class="icon" title="코드 비우기" aria-label="코드 비우기"><svg viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button>
+    </div>
+   </div>
+   <div class="codearea">
+    <pre id="nums" aria-hidden="true"></pre><pre id="colors" aria-hidden="true"></pre>
+    <textarea id="source" wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="여기에 HTML을 붙여 넣으세요."></textarea>
+   </div>
+   <div class="meta"><span>HTML &nbsp;·&nbsp; UTF-8</span><span id="count"></span></div>
+  </section>
+  <section class="panel">
+   <div class="bar">
+    <h2 class="group"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>미리보기</h2>
+    <div class="group">
+     <button id="desktop" class="icon" aria-label="전체 너비" title="전체 너비" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-4 0h8"/></svg></button>
+     <button id="mobile" class="icon" aria-label="모바일 너비" title="모바일 너비" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg></button>
+    </div>
+   </div>
+   <div id="stage" class="stage"><iframe sandbox="" referrerpolicy="no-referrer" title="입력한 HTML 미리보기" id="preview"></iframe><p id="empty" hidden>코드를 입력하면 여기에 표시돼요.</p></div>
+  </section>
+ </div>
+ <div class="foot"><div class="group"><svg><use href="#info"/></svg>게시한 HTML과 변경 이력은 GitHub에 공개돼요.</div><span id="mode"></span></div>
+ <p id="status" role="alert"></p>
+</main>
+</div>
+<section id="viewer" hidden>
+ <div class="bar"><a class="brand" href="./"><svg><use href="#chain"/></svg>Linkdrop</a><p>다른 사용자가 공유한 HTML입니다. 개인정보를 입력하지 마세요.</p></div>
+ <iframe id="result" sandbox="" title="공유받은 HTML" referrerpolicy="no-referrer" hidden></iframe>
+ <div id="error" role="status">페이지를 여는 중입니다.</div>
+</section>
+<dialog id="guide" aria-labelledby="guideTitle">
+ <div class="bar" style="padding:0;height:auto;border:none"><h2 id="guideTitle">사용 방법</h2><button class="icon" aria-label="닫기" data-close><svg><use href="#close"/></svg></button></div>
+ <ol><li>HTML을 붙여 넣거나 UTF-8 형식의 HTML 파일을 열어 주세요. 최대 768 KiB까지 지원합니다.</li>
+ <li>미리보기를 확인한 뒤 <b>짧은 링크 만들기</b>를 누르세요. 저장하려면 WEB-0/ht 저장소에 쓰기 권한이 있어야 합니다.</li>
+ <li>Mac 편집기에서는 <b>공개 저장</b>을 누르면 자동으로 링크를 만들어요. 웹에서 시작했다면 Mac 편집기를 연결하거나 GitHub에서 직접 저장할 수 있어요.</li>
+ <li>링크를 복사해 보내세요. 받는 사람은 로그인하지 않아도 페이지를 열 수 있어요.</li></ol>
+ <p>같은 내용은 같은 주소로 열려요. 내용을 바꾸면 기존 링크는 유지되고 새 링크가 만들어져요.</p>
+ <p>한 파일에 담긴 HTML, 인라인 CSS, 데이터 URL 이미지를 지원해요. JavaScript, 외부 리소스와 폼 전송은 차단해요.</p>
+ <p class="hint">원본과 모든 수정 이력이 공개돼요. 개인정보, 비밀번호, API 키가 들어간 파일은 올리지 마세요.</p>
+</dialog>
+<dialog id="review" aria-labelledby="reviewTitle">
+ <div class="row" style="margin:0"><h2 id="reviewTitle">공개 링크 만들기</h2><button class="icon" aria-label="닫기" data-close><svg><use href="#close"/></svg></button></div>
+ <p id="flow"></p>
+ <p class="hint">원본 HTML과 변경 이력이 WEB-0/ht 저장소에 공개됩니다. 개인정보와 비밀번호가 없는지 확인하세요.</p>
+ <p id="wait" role="status"></p>
+ <p id="dialogMsg" role="alert"></p>
+ <div class="actions group"><button id="cancel" data-close>취소</button><button class="primary" id="publish">공개 저장</button></div>
+ <details id="manual">
+  <summary>GitHub에서 직접 저장하기</summary>
+  <ol>
+   <li><a id="download" download>공유용 텍스트 파일 받기</a>를 눌러 저장하세요. 파일 이름은 바꾸지 마세요.</li>
+   <li><a target="_blank" rel="noopener noreferrer" href="https://github.com/WEB-0/ht/upload/links/p">GitHub 업로드 화면 열기 ↗</a>를 누르고 파일을 올린 뒤 <b>Commit changes</b>로 links 브랜치에 저장하세요.</li>
+   <li>이 창으로 돌아와 아래 버튼을 누르세요.</li>
+  </ol>
+  <button id="check" class="btn">저장 확인 후 링크 받기</button>
+ </details>
+</dialog>
+<dialog id="share" aria-labelledby="shareTitle">
+ <div class="row" style="margin:0"><h2 id="shareTitle">짧은 링크가 준비됐어요</h2><button class="icon" aria-label="닫기" data-close><svg><use href="#close"/></svg></button></div>
+ <p id="length"></p>
+ <input readonly id="url" aria-label="생성된 주소" spellcheck="false">
+ <p id="feedback" role="status"></p>
+ <div class="actions group"><a class="btn small" id="open" target="_blank" rel="noopener noreferrer">새 탭에서 열기 ↗</a><button id="copy" class="primary">링크 복사</button></div>
+</dialog>
+<noscript>링크를 만들거나 열려면 브라우저의 JavaScript를 켜 주세요.</noscript>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const example=`<!doctype html>
+<html lang="ko">
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    color: #232443;
+    background: #e9ecff;
+    font-family: sans-serif;
+  }
+  svg { margin: auto; transform: rotate(-12deg) }
+  h1 { margin: 24px 0 8px; letter-spacing: -2px }
+  p { margin: 0; color: #545887 }
+</style>
+<svg width="138" height="138" viewBox="-70 -70 140 140">
+  <g fill="#ffcf47">
+    <ellipse rx="27" ry="68"/>
+    <ellipse rx="27" ry="68" transform="rotate(45)"/>
+    <ellipse rx="27" ry="68" transform="rotate(90)"/>
+    <ellipse rx="27" ry="68" transform="rotate(135)"/>
+  </g>
+  <g fill="#232443">
+    <ellipse cx="-11" cy="-6" rx="3.4" ry="7"/>
+    <ellipse cx="11" cy="-6" rx="3.4" ry="7"/>
+    <path d="M-19 8 Q0 38 19 8 Q0 27 -19 8"/>
+  </g>
+</svg>
+<h1>Hello, world!</h1>
+<p>내 첫 페이지에 오신 걸 환영해요.</p>
+</html>`;
+const source=$('source'), maxBytes=768*1024, maxURL=64000;
+const site='https://web-0.github.io/ht/';
+const helper='http://127.0.0.1:41739';
+const key=document.querySelector('meta[name="linkdrop-publisher"]').content;
+const local=location.origin===helper && /^[a-f0-9]{64}$/.test(key);
+const handoff=local && location.pathname==='/handoff' && window.opener;
+const isSite=location.origin===new URL(site).origin && location.pathname.startsWith('/ht/');
+const fileMode=location.protocol==='file:';
+const encoder=new TextEncoder();
+const decoder=new TextDecoder('utf-8',{fatal:true});
+function render(frame,html){
+  // Keep untrusted markup in a sandbox with no script, network or form permissions.
+  const policy="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'";
+  frame.srcdoc='<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+policy+'">'+html;
+}
+function encode(bytes){
+  let str='';
+  for(let i=0;i<bytes.length;i+=8192) str+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  return btoa(str).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+async function getID(html){
+  const hash=await crypto.subtle.digest('SHA-256',encoder.encode(html));
+  return encode(new Uint8Array(hash)).slice(0,10);
+}
+const urlFor=id=>site+'?id='+id;
+async function readDoc(id,verify=false){
+  if(!/^[a-zA-Z0-9_-]{10}$/.test(id))throw Error('링크 형식이 올바르지 않아요.');
+  const file='p/'+id+'.txt';
+  const raw='https://raw.githubusercontent.com/WEB-0/ht/links/'+file;
+  const api='https://api.github.com/repos/WEB-0/ht/contents/'+file+'?ref=links';
+  let missing=false;
+  for(const endpoint of (verify?[api,raw]:[raw,api])){
+    try{
+      const response=await fetch(endpoint,{
+        headers:endpoint===api?{Accept:'application/vnd.github.raw+json'}:{},
+        credentials:'omit',referrerPolicy:'no-referrer',
+        cache:verify?'no-store':'default',signal:AbortSignal.timeout(10000)
+      });
+      if(response.status===404){missing=true;continue}
+      if(!response.ok)continue;
+      const bytes=await response.arrayBuffer();
+      if(bytes.byteLength>maxBytes)continue;
+      const html=decoder.decode(bytes);
+      if(html.trim() && await getID(html)===id)return html;
+    }catch{}
+  }
+  if(missing)throw Error('아직 저장되지 않았거나 삭제된 페이지예요. 주소를 확인하고 잠시 후 다시 시도하세요.');
+  throw Error('원본을 확인할 수 없어요. 네트워크 연결을 확인하고 잠시 후 다시 시도하세요.');
+}
+async function unpack(hash){
+  if(hash.length>maxURL)throw Error();
+  const match=/^#([ug])1\.([a-zA-Z0-9_-]+)$/.exec(hash);
+  if(!match)throw Error();
+  const data=Uint8Array.from(atob(match[2].replace(/-/g,'+').replace(/_/g,'/')),ch=>ch.charCodeAt(0));
+  if(match[1]==='u') return decoder.decode(data);
+  const reader=new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+  const buffer=new Uint8Array(maxBytes);
+  let size=0;
+  while(true){
+    const {done,value}=await reader.read();
+    if(done)break;
+    if(size+value.length>maxBytes){await reader.cancel();throw Error()}
+    buffer.set(value,size);size+=value.length;
+  }
+  return decoder.decode(buffer.subarray(0,size));
+}
+let routeID=0;
+async function route(){
+  const id=++routeID,hash=location.hash;
+  const query=new URL(location.href).searchParams;
+  const short=query.has('id'), view=short||!!hash;
+  $('share').close();$('guide').close();$('review').close();
+  $('editor').hidden=view;$('viewer').hidden=!view;
+  $('result').hidden=true;$('result').removeAttribute('srcdoc');
+  document.title=view?'공유된 HTML · Linkdrop':'Linkdrop · 짧은 HTML 링크 만들기';
+  if(!view)return;
+  $('error').hidden=false;$('error').textContent='페이지를 여는 중입니다.';
+  try{
+    const html=short?await readDoc(query.get('id')):await unpack(hash);
+    if(!html.trim())throw Error();
+    if(id!==routeID)return;
+    render($('result'),html);
+    $('result').hidden=false;$('error').hidden=true;
+  }catch(err){
+    if(id===routeID)$('error').textContent=short?err.message:'링크를 열 수 없어요. 주소 전체를 복사했는지 확인하세요.';
+  }
+}
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function highlight(html){
+  if(html.length>40000)return esc(html);
+  return esc(html).replace(/(&lt;\/?[\w!:-]+|\/?&gt;)|("[^{\n"]*")|([\w-]{1,64})(?=\s*:)/g,
+    (m,t,q)=>t?'<b>'+m+'</b>':q?'<i>'+m+'</i>':'<em>'+m+'</em>');
+}
+function sync(){
+  $('colors').scrollTop=$('nums').scrollTop=source.scrollTop;
+  $('colors').scrollLeft=source.scrollLeft;
+}
+let timer;
+function refresh(immediate=false){
+  const html=source.value, bytes=encoder.encode(html).length, empty=!html.trim();
+  $('status').textContent=bytes>maxBytes?'HTML을 768 KiB 이하로 줄여 주세요.':'';
+  $('make').disabled=empty||bytes>maxBytes;
+  $('sample').hidden=!empty;
+  $('clear').hidden=empty;
+  $('count').textContent=bytes<1024?bytes+' B':(bytes/1024).toFixed(1)+' KiB';
+  $('colors').innerHTML=highlight(html)+'\n';
+  $('nums').textContent=Array.from({length:html.split('\n').length},(_,i)=>i+1).join('\n')+'\n';
+  sync();
+  clearTimeout(timer);
+  const paint=()=>{
+    $('preview').hidden=empty||bytes>maxBytes;
+    $('empty').hidden=!$('preview').hidden;
+    $('empty').textContent=empty?'코드를 입력하면 여기에 표시돼요.':'768 KiB까지 미리 볼 수 있어요.';
+    render($('preview'),$('preview').hidden?'':html);
+  };
+  if(immediate)paint();else timer=setTimeout(paint,160);
+}
+function setSource(text){source.value=text;source.scrollTop=source.scrollLeft=0;refresh(true)}
+// A direct paste into the initial sample replaces it in one step.
+source.addEventListener('paste',()=>{
+  if(source.value===example && source.selectionStart===source.selectionEnd)source.select();
+});
+source.addEventListener('input',()=>refresh());
+source.addEventListener('scroll',sync);
+$('clear').onclick=()=>{
+  if(source.value!==example&&!confirm('입력한 코드를 모두 지울까요?'))return;
+  setSource('');source.focus();
+};
+$('sample').onclick=()=>setSource(example);
+$('fileBtn').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file)return;
+  if(file.size>maxBytes){$('status').textContent='768 KiB 이하의 파일을 선택해 주세요.';return}
+  try{
+    const html=decoder.decode(await file.arrayBuffer());
+    if(source.value.trim()&&source.value!==example&&!confirm('입력한 코드를 파일 내용으로 바꿀까요?'))return;
+    setSource(html);
+  }catch{$('status').textContent='파일을 읽지 못했어요. UTF-8 HTML 파일을 선택해 주세요.'}
+};
+for(const key of ['desktop','mobile']) $(key).onclick=()=>{
+  $('stage').classList.toggle('phone',key==='mobile');
+  for(const id of ['desktop','mobile'])$(id).setAttribute('aria-pressed',String(key===id));
+};
+$('mode').textContent=local?'Mac 편집기 연결됨':'GitHub Pages · 공개 저장소';
+$('mode').classList.toggle('online',local);
+$('help').onclick=()=>$('guide').showModal();
+document.querySelectorAll('[data-close]').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
+let current=null,popup=null,downloadURL='',sending=false,received=false;
+function showShare(id,existing){
+  $('review').close();
+  const link=urlFor(id);
+  $('url').value=link;$('open').href=link;
+  $('length').textContent=existing?'이미 공개된 같은 내용의 링크를 찾았어요.':'로그인 없이 누구나 열 수 있는 공개 주소예요.';
+  $('feedback').textContent='';
+  if(!$('share').open)$('share').showModal();
+  $('copy').focus();
+}
+function busy(value){
+  sending=value;
+  for(const el of $('review').querySelectorAll('button'))el.disabled=value;
+}
+$('review').oncancel=e=>{if(sending)e.preventDefault()};
+$('review').addEventListener('close',()=>{
+  if(downloadURL){URL.revokeObjectURL(downloadURL);downloadURL=''}
+});
+$('make').onclick=async()=>{
+  if(sending||!source.value.trim())return;
+  const html=source.value;
+  $('make').disabled=true;
+  try{
+    const id=await getID(html);
+    if(source.value!==html)return;
+    current={id,html};
+    $('dialogMsg').textContent='';$('wait').textContent='';
+    $('manual').hidden=local;
+    $('manual').open=false;
+    $('publish').textContent=local?'공개 저장':'Mac 편집기로 보내기 ↗';
+    $('flow').textContent=local?'공개 저장을 누르면 이 Mac의 GitHub 로그인으로 저장하고 짧은 주소를 만들어요.':'자동 저장은 이 Mac에서 Linkdrop.command를 실행한 뒤 사용할 수 있어요. 다른 기기라면 아래에서 GitHub에 직접 저장하세요.';
+    downloadURL=URL.createObjectURL(new Blob([html],{type:'text/plain;charset=utf-8'}));
+    $('download').href=downloadURL;$('download').download=id+'.txt';
+    $('review').showModal();
+    if(!local){
+      $('wait').textContent='기존 링크 확인 중…';
+      const stage=current;
+      try{
+        const published=await readDoc(id,true);
+        if(current===stage&&$('review').open&&published===html)showShare(id,true);
+      }catch{}finally{if(current===stage&&$('wait').textContent==='기존 링크 확인 중…')$('wait').textContent=''}
+    }
+  }catch{$('status').textContent='최신 브라우저에서 HTTPS 주소로 열어 주세요.'}
+  finally{$('make').disabled=!source.value.trim()||encoder.encode(source.value).length>maxBytes}
+};
+$('check').onclick=async()=>{
+  if(!current||sending)return;
+  busy(true);$('wait').textContent='공개된 파일을 확인하고 있어요.';$('dialogMsg').textContent='';
+  try{
+    const html=await readDoc(current.id,true);
+    if(html!==current.html)throw Error('원본과 파일이 달라요. 다운로드한 파일을 그대로 올려 주세요.');
+    showShare(current.id,false);
+  }catch(e){$('dialogMsg').textContent=e.message}
+  finally{busy(false);$('wait').textContent=''}
+};
+$('publish').onclick=async()=>{
+  if(!current||sending)return;
+  $('dialogMsg').textContent='';
+  if(!local){
+    if(!isSite&&!fileMode){$('dialogMsg').textContent='공식 편집기에서 열어 주세요.';return}
+    popup=window.open(helper+'/handoff','_blank');
+    if(!popup){$('dialogMsg').textContent='팝업을 허용하고 다시 시도하세요.';return}
+    $('wait').textContent='새 창에서 내용을 확인하고 공개 저장을 누르세요. 연결되지 않으면 Linkdrop.command를 먼저 실행해 주세요.';
+    return;
+  }
+  busy(true);$('wait').textContent='GitHub에 저장하는 중…';
+  try{
+    const response=await fetch('/publish',{
+      method:'POST',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(85000),
+      headers:{'X-Linkdrop-Key':key,'Content-Type':'text/plain;charset=UTF-8'},
+      body:current.html
+    });
+    const data=await response.json();
+    if(!response.ok){$('dialogMsg').textContent=data.error||'저장하지 못했어요. 편집기를 다시 열어 주세요.';return}
+    if(data.id!==current.id||data.link!==urlFor(current.id))throw Error();
+    showShare(data.id,!!data.existing);
+    if(handoff&&received)window.opener.postMessage({event:'linkdrop-saved',id:data.id},new URL(site).origin);
+  }catch{$('dialogMsg').textContent='저장 결과를 확인하지 못했어요. Mac 편집기를 실행하고 다시 시도하세요.'}
+  finally{busy(false);$('wait').textContent=''}
+};
+// Share only the document, never the publisher key. An explicit local click is required to publish.
+window.addEventListener('message',async e=>{
+  if(handoff && !received && e.source===window.opener && (e.origin===new URL(site).origin||e.origin==='null')){
+    if(e.data?.event!=='linkdrop-source'||typeof e.data.html!=='string'||encoder.encode(e.data.html).length>maxBytes)return;
+    received=true;setSource(e.data.html);
+    $('status').textContent='전달된 내용을 확인한 뒤 짧은 링크 만들기를 눌러 주세요.';
+    $('make').textContent='짧은 링크 만들기';
+    return;
+  }
+  if(!popup||e.source!==popup||e.origin!==helper||!current||!$('review').open)return;
+  if(e.data?.event==='linkdrop-ready')popup.postMessage({event:'linkdrop-source',html:current.html},helper);
+  if(e.data?.event==='linkdrop-saved'&&e.data.id===current.id)showShare(current.id,false);
+});
+if(handoff)window.opener.postMessage({event:'linkdrop-ready'},'*');
+$('url').onclick=()=>$('url').select();
+$('copy').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText($('url').value);
+    $('feedback').textContent='주소를 복사했어요.';
+  }catch{
+    $('url').focus();$('url').select();
+    $('feedback').textContent='선택된 주소를 직접 복사해 주세요.';
+  }
+};
+window.addEventListener('hashchange',route);
+setSource(handoff?'':example);route();
+</script>
+</body>
+</html>
